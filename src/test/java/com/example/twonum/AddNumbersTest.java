@@ -82,6 +82,83 @@ class AddNumbersTest {
     }
 
     @Test
+    void ac8_multipliesTwoPositives() throws Exception {
+        var r = get("/multiply?a=2&b=3");
+        assertEquals(200, r.statusCode());
+        assertEquals("{\"product\":6}", r.body());
+    }
+
+    @Test
+    void ac9_multipliesNegativeAndPositive() throws Exception {
+        var r = get("/multiply?a=-7&b=4");
+        assertEquals(200, r.statusCode());
+        assertEquals("{\"product\":-28}", r.body());
+    }
+
+    @Test
+    void ac10_multipliesByZeroWithMaxValue() throws Exception {
+        var r = get("/multiply?a=0&b=9223372036854775807");
+        assertEquals(200, r.statusCode());
+        assertEquals("{\"product\":0}", r.body());
+    }
+
+    @Test
+    void ac11_multiplyRejectsNonNumeric() throws Exception {
+        var r = get("/multiply?a=abc&b=3");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"the value \\\"abc\\\" is not a valid whole number\"}", r.body());
+    }
+
+    @Test
+    void ac12_multiplyRejectsMissingNumber() throws Exception {
+        var r = get("/multiply?a=3");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"both numbers are required\"}", r.body());
+    }
+
+    @Test
+    void ac13_multiplyRejectsDecimal() throws Exception {
+        var r = get("/multiply?a=1.5&b=2");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"the value \\\"1.5\\\" is not a valid whole number\"}", r.body());
+    }
+
+    @Test
+    void ac14_rejectsProductTooLarge() throws Exception {
+        var r = get("/multiply?a=4294967296&b=4294967296");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"the result is out of range\"}", r.body());
+    }
+
+    @Test
+    void ac15_rejectsProductTooNegative() throws Exception {
+        var r = get("/multiply?a=-4294967296&b=4294967296");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"the result is out of range\"}", r.body());
+    }
+
+    @Test
+    void ac16_rejectsMinValueTimesNegativeOne() throws Exception {
+        var r = get("/multiply?a=-9223372036854775808&b=-1");
+        assertEquals(400, r.statusCode());
+        assertEquals("{\"error\":\"the result is out of range\"}", r.body());
+    }
+
+    @Test
+    void ac17_multipliesLargeValuesWithinRange() throws Exception {
+        var r = get("/multiply?a=3037000499&b=3037000499");
+        assertEquals(200, r.statusCode());
+        assertEquals("{\"product\":9223372030926249001}", r.body());
+    }
+
+    @Test
+    void ac18_multipliesMinValueByOne() throws Exception {
+        var r = get("/multiply?a=-9223372036854775808&b=1");
+        assertEquals(200, r.statusCode());
+        assertEquals("{\"product\":-9223372036854775808}", r.body());
+    }
+
+    @Test
     void nfr2_healthReturnsUp() throws Exception {
         var r = get("/health");
         assertEquals(200, r.statusCode());

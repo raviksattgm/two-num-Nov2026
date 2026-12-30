@@ -13,7 +13,8 @@ public class App {
 
     static HttpServer start(int port) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
-        server.createContext("/add", App::add);
+        server.createContext("/add", ex -> arithmetic(ex, "sum", Math::addExact));
+        server.createContext("/multiply", ex -> arithmetic(ex, "product", Math::multiplyExact));
         server.createContext("/health", ex -> {
             if (!"GET".equals(ex.getRequestMethod())) {
                 send(ex, 405, "{\"error\":\"method not allowed\"}");
@@ -25,7 +26,8 @@ public class App {
         return server;
     }
 
-    private static void add(HttpExchange ex) throws IOException {
+    private static void arithmetic(HttpExchange ex, String field, java.util.function.LongBinaryOperator op)
+            throws IOException {
         if (!"GET".equals(ex.getRequestMethod())) {
             send(ex, 405, "{\"error\":\"method not allowed\"}");
             return;
@@ -52,7 +54,7 @@ public class App {
             return;
         }
         try {
-            send(ex, 200, "{\"sum\":" + Math.addExact(x, y) + "}");
+            send(ex, 200, "{\"" + field + "\":" + op.applyAsLong(x, y) + "}");
         } catch (ArithmeticException e) {
             send(ex, 400, error("the result is out of range"));
         }
